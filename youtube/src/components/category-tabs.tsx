@@ -1,9 +1,10 @@
-"use client"
+"use client";
 
-import { useRef, useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { useRef, useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useSidebar } from "./sidebar-provider";
 
 const categories = [
   "All",
@@ -18,50 +19,57 @@ const categories = [
   "Recently uploaded",
   "Watched",
   "New to you",
-]
+];
 
 export function CategoryTabs() {
-  const scrollContainerRef = useRef<HTMLDivElement>(null)
-  const [activeCategory, setActiveCategory] = useState("All")
-  const [canScrollLeft, setCanScrollLeft] = useState(false)
-  const [canScrollRight, setCanScrollRight] = useState(true)
-  const [showScrollButtons, setShowScrollButtons] = useState(false)
+  const { isCollapsed } = useSidebar();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [showScrollButtons, setShowScrollButtons] = useState(false);
 
   const checkScrollButtons = () => {
     if (scrollContainerRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current
-      setCanScrollLeft(scrollLeft > 0)
-      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 1)
-      setShowScrollButtons(scrollWidth > clientWidth)
+      const { scrollLeft, scrollWidth, clientWidth } =
+        scrollContainerRef.current;
+      setCanScrollLeft(scrollLeft > 0);
+      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 1);
+      setShowScrollButtons(scrollWidth > clientWidth);
     }
-  }
+  };
 
   useEffect(() => {
-    checkScrollButtons()
-    window.addEventListener("resize", checkScrollButtons)
-    return () => window.removeEventListener("resize", checkScrollButtons)
-  }, [])
+    checkScrollButtons();
+    window.addEventListener("resize", checkScrollButtons);
+    return () => window.removeEventListener("resize", checkScrollButtons);
+  }, []);
 
   const scrollLeft = () => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollBy({
         left: -200,
         behavior: "smooth",
-      })
+      });
     }
-  }
+  };
 
   const scrollRight = () => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollBy({
         left: 200,
         behavior: "smooth",
-      })
+      });
     }
-  }
+  };
 
   return (
-    <div className="fixed top-14 left-0 md:left-20 right-0 px-4 border-b  border-gray-200 bg-white z-30">
+    <div
+      className={cn(
+        "fixed top-14 right-0 px-4 border-b border-gray-200 bg-white z-30 transition-all duration-300",
+        isCollapsed ? "left-16" : "left-60"
+      )}
+    >
       <div className="relative flex items-center">
         {/* Left scroll button */}
         {showScrollButtons && canScrollLeft && (
@@ -90,7 +98,7 @@ export function CategoryTabs() {
                 "whitespace-nowrap px-3 py-1.5 rounded-lg transition-all duration-200 flex-shrink-0 text-sm font-medium",
                 activeCategory === category
                   ? "bg-black text-white hover:bg-gray-800"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200",
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               )}
               onClick={() => setActiveCategory(category)}
             >
@@ -120,5 +128,5 @@ export function CategoryTabs() {
         )}
       </div>
     </div>
-  )
+  );
 }
